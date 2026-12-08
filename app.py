@@ -1,11 +1,13 @@
 from contextlib import closing
 from datetime import date, datetime, time, timedelta, timezone
+from errno import EROFS
 from functools import wraps
 from io import BytesIO
 import os
 from pathlib import Path
 import secrets
 import sqlite3
+from tempfile import gettempdir
 
 from flask import (
     Flask, abort, current_app, flash, g, redirect, render_template,
@@ -238,8 +240,22 @@ def required_text(field, label, maximum):
 
 def create_app():
     app = Flask(__name__)
-    data_dir = Path(os.environ.get("CAMPUS_DESK_DATA_DIR", app.instance_path))
-    data_dir.mkdir(parents=True, exist_ok=True)
+    configured_dir = os.environ.get("CAMPUS_DESK_DATA_DIR")
+    on_vercel = os.environ.get("VERCEL") == "1"
+    if configured_dir is not None:
+        data_dir = Path(configured_dir)
+    elif on_vercel:
+        data_dir = Path(gettempdir()) / "campus-desk"
+    else:
+        data_dir = Path(app.instance_path)
+    try:
+        data_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        if error.errno != EROFS or configured_dir is not None or on_vercel:
+            raise
+        # Vercel projects can disable exposure of the VERCEL system variable.
+        data_dir = Path(gettempdir()) / "campus-desk"
+        data_dir.mkdir(parents=True, exist_ok=True)
     app.config.update(
         APP_NAME=os.environ.get("CAMPUS_DESK_NAME", "Campus Desk"),
         COLLEGE_NAME="MES College Marampally (Autonomous)",

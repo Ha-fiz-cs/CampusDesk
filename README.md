@@ -40,5 +40,6 @@ Have the student and principal windows open before starting. Use the [fictional 
 - The app has Student and Principal accounts. Students can view only their own requests and files.
 - Letters can be typed or uploaded as a JPG, PNG, WebP or unlocked PDF of up to 8 MB. Photos preview in the request. PDF letters download for viewing in a PDF reader.
 - The SQLite database at `instance/campus.sqlite3` keeps requests, dated history, letter attachments and issued PDFs together. Back up this database to retain a demo run. Set `CAMPUS_DESK_DATA_DIR` before launch to use a different data folder, such as a fresh one for a rehearsal.
+- On Vercel, the hosted demo defaults to SQLite in `/tmp/campus-desk`. Requests and files are available only on the function instance that created them and can be lost when it stops.
 - The Flask `APP_NAME` setting controls the displayed application name. To override it, set `$env:CAMPUS_DESK_NAME = "Your name"` in PowerShell before launching.
 - The prototype uses fictional accounts and issues unsigned sample documents for the challenge.
