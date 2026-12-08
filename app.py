@@ -491,3 +491,6 @@ def create_app():
         return render_template("error.html", title=title, message=message), error.code
 
     return app
+
+
+app = create_app()
