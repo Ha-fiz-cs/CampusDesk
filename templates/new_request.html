@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_request_ui.html" import form_error %}
+{% block title %}New request{% endblock %}
+{% block content %}
+  <div class="narrow-layout">
+    <a class="back-link" href="{{ url_for('student_dashboard') }}">Back to my requests</a>
+    <div class="page-heading">
+      <div><h1>New request</h1><p>Your letter goes directly to the principal for review.</p></div>
+    </div>
+    {{ form_error(error) }}
+    <form class="surface panel field-stack" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div>
+        <label class="form-label" for="certificate_type">Certificate type</label>
+        <select class="form-select" id="certificate_type" name="certificate_type" required>
+          <option value="">Choose a certificate</option>
+          {% for type, label in certificate_types.items() %}
+            <option value="{{ type }}" {{ 'selected' if request.form.get('certificate_type') == type }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="purpose">Purpose</label>
+        <input class="form-control" id="purpose" name="purpose" value="{{ request.form.get('purpose', '') }}"
+               placeholder="For example, a scholarship application" maxlength="500" required>
+      </div>
+      <fieldset class="letter-fields field-stack">
+        <legend>Request letter</legend>
+        <p class="section-intro muted" id="letter-help">Type your letter or upload a photo, scan or PDF of your handwritten letter.</p>
+        <div class="upload-zone">
+          <label class="form-label" for="attachment">Upload a letter</label>
+          <input class="form-control" id="attachment" name="attachment" type="file"
+                 accept=".jpg,.jpeg,.png,.webp,.pdf" aria-describedby="attachment-help">
+          <p class="form-text" id="attachment-help">JPG, PNG, WebP or PDF, up to 8 MB.</p>
+        </div>
+        <details class="type-letter"{% if request.form.get('letter') %} open{% endif %}>
+          <summary>Type your letter</summary>
+          <div>
+            <label class="visually-hidden" for="letter">Letter text</label>
+            <textarea class="form-control" id="letter" name="letter" rows="5" maxlength="8000"
+                      aria-describedby="letter-help">{{ request.form.get('letter', '') }}</textarea>
+          </div>
+        </details>
+      </fieldset>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Submit request</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('student_dashboard') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

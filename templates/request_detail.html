@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% from "_request_ui.html" import status_pill, meeting, review_fields, form_error with context %}
+{% set principal = g.user.role == 'principal' %}
+{% block title %}{{ reference(entry.id) }}{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('principal_inbox' if principal else 'student_dashboard') }}">Back to {{ 'inbox' if principal else 'my requests' }}</a>
+  <div class="page-heading detail-heading">
+    <div>
+      <p class="request-meta"><span class="ref">{{ reference(entry.id) }}</span><span class="meta-dot" aria-hidden="true">·</span><span>Submitted <time datetime="{{ entry.submitted_at }}">{{ submitted_date(entry.submitted_at) }}</time></span></p>
+      <h1>{{ certificate_types[entry.certificate_type] }}</h1>
+    </div>
+    {{ status_pill(entry.status) }}
+  </div>
+  {{ form_error(error) }}
+  {% if entry.status == 'meeting_requested' %}
+    <section class="meeting-notice meeting-detail" aria-labelledby="meeting-heading">
+      <h2 id="meeting-heading">Meeting requested</h2>
+      {{ meeting(entry) }}
+    </section>
+  {% endif %}
+  <div class="detail-layout">
+    <aside class="detail-side">
+      <section class="surface panel next-panel" aria-labelledby="next-heading">
+        <h2 id="next-heading">Next action</h2>
+        <p class="section-intro">{{ statuses[entry.status][1] }}</p>
+        {% if entry.status == 'certificate_ready' %}
+          <div class="certificate-summary">
+            <p class="sample-label">DEMO — NOT FOR OFFICIAL USE</p>
+            <p class="muted">Issued {{ submitted_date(entry.issued_at) }}</p>
+            <a class="btn btn-primary" href="{{ url_for('certificate_file', request_id=entry.id) }}">Download certificate</a>
+          </div>
+        {% elif entry.status == 'declined' %}
+          <p class="body-copy decision-reason">{{ events[0].message }}</p>
+        {% elif principal %}
+          <div class="review-controls">
+            {% if entry.status == 'awaiting_review' %}
+              <form action="{{ url_for('review', request_id=entry.id) }}" method="post">
+                {{ review_fields('approve') }}
+                <button class="btn btn-primary" type="submit">Approve request</button>
+              </form>
+              <details {% if active_action == 'invite' %}open{% endif %}>
+                <summary>Invite to a meeting</summary>
+                <form action="{{ url_for('review', request_id=entry.id) }}" method="post" class="field-stack review-form">
+                  {{ review_fields('invite') }}
+                  <div>
+                    <label class="form-label" for="meeting_purpose">Meeting purpose</label>
+                    <textarea class="form-control" id="meeting_purpose" name="meeting_purpose" rows="3" maxlength="500" required>{{ request.form.get('meeting_purpose', '') }}</textarea>
+                  </div>
+                  <div>
+                    <label class="form-label" for="meeting_date">Meeting date</label>
+                    <input class="form-control" type="date" id="meeting_date" name="meeting_date" value="{{ request.form.get('meeting_date', '') }}" required>
+                  </div>
+                  <div>
+                    <label class="form-label" for="meeting_time">Meeting time (IST)</label>
+                    <input class="form-control" type="time" id="meeting_time" name="meeting_time" value="{{ request.form.get('meeting_time', '') }}" required>
+                  </div>
+                  <div>
+                    <label class="form-label" for="meeting_location">Meeting location</label>
+                    <input class="form-control" id="meeting_location" name="meeting_location" value="{{ request.form.get('meeting_location', '') }}" maxlength="150" required>
+                  </div>
+                  <button class="btn btn-outline-primary" type="submit">Send meeting notice</button>
+                </form>
+              </details>
+              <details {% if active_action == 'decline' %}open{% endif %}>
+                <summary>Decline request</summary>
+                <form action="{{ url_for('review', request_id=entry.id) }}" method="post" class="field-stack review-form">
+                  {{ review_fields('decline') }}
+                  <div>
+                    <label class="form-label" for="reason">Reason for declining</label>
+                    <textarea class="form-control" id="reason" name="reason" rows="3" maxlength="1000" required>{{ request.form.get('reason', '') }}</textarea>
+                  </div>
+                  <button class="btn btn-outline-secondary" type="submit">Confirm decline</button>
+                </form>
+              </details>
+            {% elif entry.status == 'meeting_requested' %}
+              <details {% if active_action == 'outcome' %}open{% endif %}>
+                <summary>Record meeting outcome</summary>
+                <form action="{{ url_for('review', request_id=entry.id) }}" method="post" class="field-stack review-form">
+                  {{ review_fields('outcome') }}
+                  <div>
+                    <label class="form-label" for="outcome">Meeting outcome</label>
+                    <textarea class="form-control" id="outcome" name="outcome" rows="3" maxlength="1000" required>{{ request.form.get('outcome', '') }}</textarea>
+                    <p class="form-text">The student can see this outcome in the request history.</p>
+                  </div>
+                  <button class="btn btn-outline-primary" type="submit">Save outcome</button>
+                </form>
+              </details>
+            {% elif entry.status == 'approved' %}
+              <form action="{{ url_for('review', request_id=entry.id) }}" method="post">
+                {{ review_fields('generate') }}
+                <button class="btn btn-primary" type="submit">Generate sample certificate</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endif %}
+      </section>
+    </aside>
+    <div class="detail-main">
+      <section class="surface panel" aria-labelledby="letter-heading">
+        <h2 id="letter-heading">Request letter</h2>
+        <dl class="request-facts">
+          {% if principal %}
+            <div><dt>Student</dt><dd>{{ entry.student_name }}</dd></div>
+            <div><dt>Department</dt><dd>{{ entry.department }}</dd></div>
+          {% endif %}
+          <div class="purpose-fact"><dt>Purpose</dt><dd>{{ entry.purpose }}</dd></div>
+        </dl>
+        {% if entry.letter %}<div class="typed-letter body-copy">{{ entry.letter }}</div>{% endif %}
+        {% if entry.attachment_name %}
+          <div class="attachment">
+            {% set image = entry.attachment_type.startswith('image/') %}
+            {% set attachment_url = url_for('attachment_file', request_id=entry.id) %}
+            <div class="attachment-bar">
+              <div class="attachment-name"><strong>Attached letter</strong><span>{{ entry.attachment_name }}</span></div>
+              <a class="btn btn-outline-secondary btn-sm" href="{{ attachment_url }}">{{ 'Open photo' if image else 'Download PDF letter' }}</a>
+            </div>
+            {% if image %}
+              <a class="attachment-preview" href="{{ attachment_url }}" aria-label="Open attached letter photo">
+                <img src="{{ attachment_url }}" alt="Photo or scan of the submitted request letter">
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </section>
+      <section class="surface panel" aria-labelledby="history-heading">
+        <h2 id="history-heading">Request history</h2>
+        <ol class="history list-unstyled">
+          {% for event in events %}
+            <li>
+              <h3>{{ event.title }}</h3>
+              <p class="history-meta">{{ event.actor_role | title }} <span aria-hidden="true">·</span> <time datetime="{{ event.created_at }}">{{ event_time(event.created_at) }}</time></p>
+              {% if event.message %}<p class="body-copy">{{ event.message }}</p>{% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_request_ui.html" import status_pill, meeting with context %}
+{% block title %}My requests{% endblock %}
+{% block content %}
+  <div class="page-heading student-heading">
+    <div>
+      <h1>My requests</h1>
+      <p>{{ g.user.name }} <span aria-hidden="true">·</span> {{ g.user.department }}</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('new_request') }}"><span class="button-plus" aria-hidden="true">+</span> New request</a>
+  </div>
+  {% set meetings = entries | selectattr('status', 'equalto', 'meeting_requested') | list %}
+  {% if meetings %}
+    <section class="meeting-stack" aria-label="Meeting notices">
+      {% for entry in meetings %}
+        <article class="meeting-notice">
+          <div class="meeting-notice-heading">
+            <h2>Meeting requested</h2>
+            <a class="ref" href="{{ url_for('request_detail', request_id=entry.id) }}">{{ reference(entry.id) }}</a>
+          </div>
+          {{ meeting(entry) }}
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+  {% if entries %}
+    <section aria-labelledby="submitted-heading">
+      <h2 class="section-heading" id="submitted-heading">Submitted requests</h2>
+      <ul class="request-list list-unstyled">
+        {% for entry in entries %}
+          <li class="surface request-row">
+            <span class="document-mark" aria-hidden="true"><span></span></span>
+            <div class="request-identity">
+              <p class="request-meta"><span class="ref">{{ reference(entry.id) }}</span><span class="meta-dot" aria-hidden="true">·</span><time datetime="{{ entry.submitted_at }}">{{ submitted_date(entry.submitted_at) }}</time></p>
+              <h3><a href="{{ url_for('request_detail', request_id=entry.id) }}">{{ certificate_types[entry.certificate_type] }}</a></h3>
+            </div>
+            <div class="request-status">
+              {{ status_pill(entry.status) }}
+              <p class="next-text">{{ statuses[entry.status][1] }}</p>
+            </div>
+            <div class="request-link">
+              {% if entry.status == 'certificate_ready' %}
+                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('certificate_file', request_id=entry.id) }}">Download certificate</a>
+              {% else %}
+                <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('request_detail', request_id=entry.id) }}">View request<span class="visually-hidden"> {{ reference(entry.id) }}</span></a>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% else %}
+    <section class="surface empty-state" aria-labelledby="empty-heading">
+      <span class="document-mark" aria-hidden="true"><span></span></span>
+      <h2 id="empty-heading">No requests yet</h2>
+      <p>Start a new request for a course or bona fide certificate.</p>
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_request_ui.html" import form_error %}
+{% block title %}Sign in{% endblock %}
+{% block main_class %}login-main{% endblock %}
+{% block content %}
+  <div class="login-layout">
+    <section class="login-intro">
+      <span class="document-mark login-mark" aria-hidden="true"><span></span></span>
+      <h1>Student certificate requests</h1>
+      <p>Apply for a course or bona fide certificate through the college office.</p>
+      <ul class="login-steps list-unstyled">
+        <li>Send your request letter</li>
+        <li>Follow the principal’s review</li>
+        <li>Download your certificate when it’s ready</li>
+      </ul>
+    </section>
+    <section class="surface login-card" aria-labelledby="sign-in-heading">
+      <h2 id="sign-in-heading">Sign in</h2>
+      <p class="muted section-intro">Use your student or principal account.</p>
+      {{ form_error(error) }}
+      <form class="field-stack" method="post">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div>
+          <label class="form-label" for="username">Username</label>
+          <input class="form-control" id="username" name="username" value="{{ request.form.get('username', '') }}"
+                 autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+        </div>
+        <div>
+          <label class="form-label" for="password">Password</label>
+          <div class="password-field">
+            <input class="form-control" id="password" name="password" type="password"
+                   autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="128" required>
+            <button class="btn btn-outline-secondary" type="button" id="show-password"
+                    aria-controls="password" hidden>Show password</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+    </section>
+  </div>
+  <script src="{{ url_for('static', filename='login.js') }}" defer></script>
+{% endblock %}

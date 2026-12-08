@@ -1,0 +1,26 @@
+/.venv/
+/venv/
+/instance/
+/tmp/
+__pycache__/
+*.py[cod]
+
+# Environment and local credentials
+.env
+.env.*
+*.env
+*.env.*
+.envrc
+.flaskenv
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local SQLite files
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*

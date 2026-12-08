@@ -1,0 +1,21 @@
+{% macro status_pill(status) %}
+  <span class="status-pill state-{{ status }}"><span aria-hidden="true"></span>{{ statuses[status][0] }}</span>
+{% endmacro %}
+
+{% macro meeting(entry) %}
+  <p class="meeting-purpose">{{ entry.meeting_purpose }}</p>
+  <dl class="meeting-fields">
+    <div><dt>Date</dt><dd>{{ format_date(entry.meeting_date) }}</dd></div>
+    <div><dt>Time</dt><dd>{{ format_time(entry.meeting_time) }} IST</dd></div>
+    <div><dt>Location</dt><dd>{{ entry.meeting_location }}</dd></div>
+  </dl>
+{% endmacro %}
+
+{% macro review_fields(action) %}
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="action" value="{{ action }}">
+{% endmacro %}
+
+{% macro form_error(error) %}
+  {% if error %}<div class="notice notice-error" role="alert">{{ error }}</div>{% endif %}
+{% endmacro %}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · {{ config.APP_NAME }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='campus.css') }}">
+</head>
+<body>
+  <a href="#main-content" class="visually-hidden-focusable skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="container desk-container masthead">
+      <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span><strong>{{ config.APP_NAME }}</strong><small>{{ config.COLLEGE_NAME }}</small></span>
+      </a>
+      {% if g.user %}
+        <div class="account">
+          <span class="avatar" aria-hidden="true">{{ g.user.name[0] }}</span>
+          <div class="account-label"><strong>{{ g.user.name }}</strong><small>{{ g.user.role | title }}</small></div>
+          <form action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-secondary btn-sm" type="submit">Sign out</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+  <main id="main-content" class="container desk-container main-content {% block main_class %}{% endblock %}">
+    {% for message in get_flashed_messages() %}
+      <div class="notice notice-confirmation" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer"><div class="container desk-container">IEDC Campus Forge prototype</div></footer>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <section class="surface panel narrow-layout error-panel">
+    <h1>{{ title }}</h1>
+    <p class="muted">{{ message }}</p>
+    <a class="btn btn-outline-primary" href="{{ url_for('home') }}">
+      {% if not g.user %}Back to sign in{% elif g.user.role == 'student' %}Back to my requests{% else %}Back to inbox{% endif %}
+    </a>
+  </section>
+{% endblock %}

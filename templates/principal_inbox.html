@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_request_ui.html" import status_pill with context %}
+{% block title %}Principal inbox{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <h1>Principal inbox</h1>
+      <p>Review student letters and issue sample certificates. Requests that need your action appear first.</p>
+    </div>
+  </div>
+  <nav class="inbox-filters" aria-label="Filter requests">
+    {% for value, label in filters.items() %}
+      <a href="{{ url_for('principal_inbox', view=value) }}"{% if value == selected %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% if entries %}
+    <div class="surface inbox-surface">
+      <table class="inbox-table">
+        <caption class="visually-hidden">Student certificate requests</caption>
+        <thead>
+          <tr>
+            <th scope="col">Reference</th>
+            <th scope="col">Student</th>
+            <th scope="col">Department</th>
+            <th scope="col">Request type</th>
+            <th scope="col">Submitted</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+            <tr>
+              <td><span class="mobile-table-label" aria-hidden="true">Reference</span><a class="ref" href="{{ url_for('request_detail', request_id=entry.id) }}">{{ reference(entry.id) }}</a></td>
+              <td><span class="mobile-table-label" aria-hidden="true">Student</span><strong>{{ entry.student_name }}</strong></td>
+              <td><span class="mobile-table-label" aria-hidden="true">Department</span>{{ entry.department }}</td>
+              <td><span class="mobile-table-label" aria-hidden="true">Request type</span>{{ certificate_types[entry.certificate_type] }}</td>
+              <td><span class="mobile-table-label" aria-hidden="true">Submitted</span><time datetime="{{ entry.submitted_at }}">{{ submitted_date(entry.submitted_at) }}</time></td>
+              <td><span class="mobile-table-label" aria-hidden="true">Status</span>{{ status_pill(entry.status) }}<p class="next-text">{{ statuses[entry.status][1] }}</p></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <section class="surface empty-state" aria-labelledby="empty-heading">
+      <span class="document-mark" aria-hidden="true"><span></span></span>
+      {% if selected == 'action' %}
+        <h2 id="empty-heading">No requests need your action</h2>
+        <p>Requests awaiting review or certificate generation appear here.</p>
+      {% elif selected == 'meeting' %}
+        <h2 id="empty-heading">No active meeting requests</h2>
+        <p>Meeting requests appear here until you record an outcome.</p>
+      {% else %}
+        <h2 id="empty-heading">No requests in the inbox</h2>
+        <p>New certificate requests will appear here as students submit them.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}
